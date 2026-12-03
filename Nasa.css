@@ -571,8 +571,44 @@ section{
   }
 }
 @media (max-width: 480px) {
+
   .card {
     flex: 0 0 100%;
+    height: auto;          /* بدل 360px الثابتة */
+    min-height: 400px;
+  }
+
+  .card img {
+    height: 200px;         /* الصورة أكبر (كانت 100px) */
+  }
+
+  .card h4 {
+    font-size: 18px;
+    padding: 18px 16px 0;  /* مسافة أكبر فوق العنوان */
+  }
+
+  .card p {
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 8px 16px 0;
+  }
+
+  .card .card-actions {
+    margin: auto 16px 16px;
+    padding-top: 16px;
+    gap: 10px;
+  }
+
+  .card .card-actions a {
+    height: 38px;
+    padding: 0 22px;
+    font-size: 14px;
+  }
+
+  .card .card-actions a.github-icon {
+    width: 38px;
+    padding: 0;
+    font-size: 20px;
   }
 
   .btn1, .btn2 {
