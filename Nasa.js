@@ -64,7 +64,8 @@ function getScrollAmount() {
   const card = cardsContainer.querySelector(".card");
   const gap = parseInt(getComputedStyle(cardsContainer).gap) || 0;
   const cardWidth = card.offsetWidth + gap;
-  return window.innerWidth <= 768 ? cardWidth * 2 : cardWidth;
+  const visibleCards = Math.max(1, Math.floor(cardsContainer.clientWidth / cardWidth));
+  return cardWidth * visibleCards;
 }
 
 next.addEventListener("click", () => {
@@ -73,4 +74,19 @@ next.addEventListener("click", () => {
 
 prev.addEventListener("click", () => {
   cardsContainer.scrollBy({ left: -getScrollAmount(), behavior: "smooth" });
+});
+const hamburger = document.querySelector("#hamburger");
+const navbar = document.querySelector("#navbar");
+
+hamburger.addEventListener("click", () => {
+  const isOpen = navbar.classList.toggle("open");
+  hamburger.setAttribute("aria-expanded", isOpen);
+});
+
+// close the menu after clicking a link
+document.querySelectorAll(".list a").forEach(link => {
+  link.addEventListener("click", () => {
+    navbar.classList.remove("open");
+    hamburger.setAttribute("aria-expanded", false);
+  });
 });
