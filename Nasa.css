@@ -1,7 +1,25 @@
-*{
-    margin: 0;}
+:root {
+  color-scheme: light;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+* {
+  margin: 0;
+}
+
 body {
-  background-color: #f3e9e0; 
+  font-family: 'Poppins', Arial, sans-serif;
+  background-color: #f3e9e0;
+  color: #2b2420;
+  line-height: 1.5;
+}
+
+button, a {
+  font-family: inherit;
 }
 
 .logo{
@@ -123,19 +141,32 @@ section{
     padding-left: 20px;
     
 }
-.myname{
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
+.writting {
+  align-self: flex-start;
+  padding-top: 30px;
+  padding-left: 20px;
 }
-.job{
-    font-size: 20px;
-    color: rgb(99, 64, 64);
-    
+
+.myname {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.15;
 }
-.desc{
-    font-size: 18px;
-    color: #7a6c60;
-    width:450px;
-    margin-top: 15px;
+
+.job {
+  font-size: clamp(1rem, 2.5vw, 1.25rem);
+  font-weight: 500;
+  color: rgb(99, 64, 64);
+  margin-top: 8px;
+}
+
+.desc {
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  line-height: 1.7;
+  color: #7a6c60;
+  max-width: 450px;   /* بدل width: 450px */
+  width: 100%;
+  margin-top: 15px;
 }
 .buttons{
     display: flex;
@@ -512,19 +543,39 @@ section{
 
     .left  { left: -4px; }
     .right { right: -4px; }
-    .writting{
-        align-self: center;
-        flex-direction: column;
-       text-align: center;
-    gap: 20px;
-    padding: 30px 5px;
-    font-size: 14px;
+      .writting {
+    align-self: stretch;
+    width: 100%;
+    padding: 10px 5px 0;
+    text-align: center;
+  }
 
-    }
-    .buttons{
-        display: flex;
-        justify-content: center;
-    gap: 20px;
+  .desc {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .buttons {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
     margin-top: 25px;
-    }
+  }
+
+  .photo {
+    justify-content: center;
+  }
+
+  .photo img {
+    padding-right: 0;   /* ده اللي كان مخلي الصورة مزاحة شمال */
+  }
+}
+@media (max-width: 480px) {
+  .card {
+    flex: 0 0 100%;
+  }
+
+  .btn1, .btn2 {
+    font-size: 16px;
+  }
 }
