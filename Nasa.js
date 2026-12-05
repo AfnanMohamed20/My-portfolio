@@ -90,3 +90,19 @@ document.querySelectorAll(".list a").forEach(link => {
     hamburger.setAttribute("aria-expanded", false);
   });
 });
+const dark=document.getElementById("sunmoon")
+const sunicon=document.getElementById("sunicon")
+
+dark.addEventListener('click',()=>{
+  document.body.classList.toggle("dark")
+  if(document.body.classList.contains("dark")){
+    sunicon.classList.replace("fa-sun","fa-moon")
+    sunicon.style.color="#f3e9e0"
+  }else{
+    sunicon.classList.replace("fa-moon","fa-sun")
+      sunicon.style.color="#45372a"
+
+
+
+  }
+})
