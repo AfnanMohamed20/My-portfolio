@@ -1,3 +1,94 @@
+/* ---------- 0. Preloader & Hero Entrance Gate ---------- */
+const preloaderEl = document.getElementById("preloader");
+const preloaderBarEl = document.getElementById("preloaderBar");
+let isPreloaderActive = Boolean(preloaderEl);
+let startHeroTypingCallback = null;
+
+if (preloaderEl) {
+  preloaderEl.classList.add("is-js-active");
+  document.body.classList.add("is-preloading");
+
+  const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const MIN_PRELOADER_MS = prefersReducedMotion ? 1000 : 2500;
+  const EXIT_DURATION_MS = prefersReducedMotion ? 20 : 600;
+  const MAX_WAIT_MS = 6500;
+  const startTime = performance.now();
+
+  let isWindowLoaded = document.readyState === "complete";
+  let currentScale = 0;
+  let hasExited = false;
+
+  if (!isWindowLoaded) {
+    window.addEventListener("load", () => {
+      isWindowLoaded = true;
+    }, { once: true });
+  }
+
+  // Safety timeout so an external resource cannot stall the preloader indefinitely
+  setTimeout(() => {
+    isWindowLoaded = true;
+  }, MAX_WAIT_MS);
+
+  function finishPreloader() {
+    if (hasExited) return;
+    hasExited = true;
+    isPreloaderActive = false;
+
+    if (preloaderBarEl) {
+      preloaderBarEl.style.transform = "scaleX(1)";
+    }
+
+    setTimeout(() => {
+      preloaderEl.classList.add("is-leaving");
+
+      // Reveal hero animations right as overlay clears so user sees them play
+      const heroRevealDelay = prefersReducedMotion ? 0 : 220;
+      setTimeout(() => {
+        document.body.classList.remove("is-preloading");
+        if (typeof positionNavPill === "function" && typeof activeNavLink !== "undefined") {
+          positionNavPill(activeNavLink);
+        }
+        if (typeof startHeroTypingCallback === "function") {
+          startHeroTypingCallback();
+        }
+      }, heroRevealDelay);
+
+      const removeOverlay = () => {
+        if (preloaderEl.parentNode) {
+          preloaderEl.remove();
+        }
+      };
+      preloaderEl.addEventListener("transitionend", removeOverlay, { once: true });
+      setTimeout(removeOverlay, EXIT_DURATION_MS + 100);
+    }, 120);
+  }
+
+  function stepPreloaderProgress(now) {
+    const elapsed = now - startTime;
+    const minProgress = Math.min(1, elapsed / MIN_PRELOADER_MS);
+    const readyToFinish = isWindowLoaded && elapsed >= MIN_PRELOADER_MS;
+
+    const targetScale = readyToFinish ? 1 : Math.min(0.92, minProgress * 0.92);
+    currentScale += (targetScale - currentScale) * (readyToFinish ? 0.28 : 0.12);
+
+    if (readyToFinish && currentScale > 0.985) {
+      currentScale = 1;
+    }
+
+    if (preloaderBarEl) {
+      preloaderBarEl.style.transform = `scaleX(${currentScale.toFixed(4)})`;
+    }
+
+    if (readyToFinish && currentScale >= 1) {
+      finishPreloader();
+    } else {
+      requestAnimationFrame(stepPreloaderProgress);
+    }
+  }
+
+  requestAnimationFrame(stepPreloaderProgress);
+}
+
 const projects = [
   {
     title: "7erfa Website",
@@ -444,4 +535,95 @@ if (cvBtn) {
       isCvDownloading = false;
     }, 2000);
   });
+}
+
+/* ---------- 6. Hero Job Title Typing Effect ---------- */
+const heroJobText = document.getElementById("heroJobText");
+
+if (heroJobText) {
+  const STATIC_JOB_TITLE = "Data Engineer & Frontend Developer";
+  const TYPING_TITLES = ["Data Engineer", "Frontend Developer"];
+  const TYPE_SPEED_MS = 80;
+  const DELETE_SPEED_MS = 45;
+  const WORD_PAUSE_MS = 1500;
+  const BETWEEN_WORDS_MS = 350;
+
+  const reducedMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let typingTimerId = null;
+  let titleIndex = 0;
+  let charIndex = 0;
+  let isDeleting = false;
+
+  function stopTypingEffect() {
+    if (typingTimerId !== null) {
+      clearTimeout(typingTimerId);
+      typingTimerId = null;
+    }
+    heroJobText.textContent = STATIC_JOB_TITLE;
+  }
+
+  function tickTypingEffect() {
+    if (reducedMotionQuery.matches) {
+      stopTypingEffect();
+      return;
+    }
+
+    const currentTitle = TYPING_TITLES[titleIndex];
+
+    if (!isDeleting) {
+      charIndex += 1;
+      heroJobText.textContent = currentTitle.slice(0, charIndex);
+
+      if (charIndex === currentTitle.length) {
+        isDeleting = true;
+        typingTimerId = setTimeout(tickTypingEffect, WORD_PAUSE_MS);
+        return;
+      }
+      typingTimerId = setTimeout(tickTypingEffect, TYPE_SPEED_MS);
+    } else {
+      charIndex -= 1;
+      heroJobText.textContent = currentTitle.slice(0, charIndex);
+
+      if (charIndex === 0) {
+        isDeleting = false;
+        titleIndex = (titleIndex + 1) % TYPING_TITLES.length;
+        typingTimerId = setTimeout(tickTypingEffect, BETWEEN_WORDS_MS);
+        return;
+      }
+      typingTimerId = setTimeout(tickTypingEffect, DELETE_SPEED_MS);
+    }
+  }
+
+  function startTypingEffect() {
+    if (reducedMotionQuery.matches) {
+      stopTypingEffect();
+      return;
+    }
+    if (typingTimerId !== null) {
+      clearTimeout(typingTimerId);
+    }
+    titleIndex = 0;
+    charIndex = 0;
+    isDeleting = false;
+    heroJobText.textContent = "";
+    typingTimerId = setTimeout(tickTypingEffect, TYPE_SPEED_MS);
+  }
+
+  startHeroTypingCallback = startTypingEffect;
+
+  if (isPreloaderActive) {
+    heroJobText.textContent = reducedMotionQuery.matches ? STATIC_JOB_TITLE : "";
+  } else {
+    startTypingEffect();
+  }
+
+  if (typeof reducedMotionQuery.addEventListener === "function") {
+    reducedMotionQuery.addEventListener("change", event => {
+      if (event.matches) {
+        stopTypingEffect();
+      } else if (!isPreloaderActive) {
+        startTypingEffect();
+      }
+    });
+  }
 }

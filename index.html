@@ -10,8 +10,49 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="Nasa.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <noscript>
+      <style>
+        .preloader { display: none !important; }
+      </style>
+    </noscript>
 </head>
 <body>
+  <script>
+    try {
+      if (localStorage.getItem("portfolio-theme") === "dark") {
+        document.body.classList.add("dark");
+      }
+    } catch {}
+  </script>
+
+  <div class="preloader" id="preloader" role="status" aria-label="Portfolio is loading">
+    <div class="preloader-inner">
+      <svg class="preloader-name-svg" viewBox="0 0 460 110" aria-label="AFNAN">
+        <g class="preloader-stroke-layer" aria-hidden="true">
+          <text x="68" y="84">A</text>
+          <text x="148" y="84">F</text>
+          <text x="228" y="84">N</text>
+          <text x="310" y="84">A</text>
+          <text x="392" y="84">N</text>
+        </g>
+        <g class="preloader-fill-layer" aria-hidden="true">
+          <text x="68" y="84">A</text>
+          <text x="148" y="84">F</text>
+          <text x="228" y="84">N</text>
+          <text x="310" y="84">A</text>
+          <text x="392" y="84">N</text>
+        </g>
+      </svg>
+
+      <div class="preloader-progress">
+        <div class="preloader-track" aria-hidden="true">
+          <div class="preloader-bar" id="preloaderBar"></div>
+        </div>
+        <p class="preloader-label">Portfolio is loading</p>
+      </div>
+    </div>
+  </div>
+
   <div class="page-shell">
     <header class="navbar" id="navbar">
       <div class="logo">
@@ -57,7 +98,9 @@
           <div class="writting">
             <!-- <span class="hero-badge">Available for Internships</span> -->
             <h1 class="myname">Afnan Mohammad</h1>
-            <p class="job">Data Engineer &amp; Frontend Developer</p>
+            <p class="job" id="heroJob" aria-label="Data Engineer &amp; Frontend Developer">
+              <span id="heroJobText">Data Engineer &amp; Frontend Developer</span><span class="typing-cursor" aria-hidden="true"></span>
+            </p>
             <p class="desc">
               Driving business insights through strategic data engineering, and building
               modern, responsive, user-friendly digital experiences that help businesses grow.
@@ -75,9 +118,15 @@
           </div>
 
           <div class="photo">
-            <div class="photo-frame is-loading" id="heroPhotoFrame">
-              <div class="photo-skeleton" aria-hidden="true"></div>
-              <img src="portfolio_photo_cropped.png" alt="Afnan Mohammad" id="heroPhoto">
+            <div class="photo-float-y">
+              <div class="photo-float-r">
+                <div class="photo-float-x">
+                  <div class="photo-frame is-loading" id="heroPhotoFrame">
+                    <div class="photo-skeleton" aria-hidden="true"></div>
+                    <img src="portfolio_photo_cropped.png" alt="Afnan Mohammad" id="heroPhoto">
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
