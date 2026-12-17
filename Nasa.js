@@ -4,7 +4,7 @@ const projects = [
     description: "Arabic platform connecting craftspeople with learners, with a responsive RTL interface.",
     image: "7erfa'sphoto.jpeg",
     link: "https://7erfa.vercel.app/",
-    github: "https://github.com/AfnanMohamed20/7erfa.git" 
+    github: "https://github.com/AfnanMohamed20/7erfa.git"
   },
   {
     title: "Walmart Retail Dashboard",
@@ -28,81 +28,420 @@ const projects = [
     github: "https://github.com/AfnanMohamed20/My-portfolio.git"
   }
 ];
-// ده بيدور على ال DIV اللى عملتها فى html اللى الكلاس بتاعها اسمه cards
-// querySelector بيدور على اول عنصر فى الصفحه تكون الكلاس بتاعته اسمها cards
-const cardsContainer = document.querySelector(".cards"); 
 
-projects.forEach(project => {
+/* ---------- 1. Dark Mode Toggle Squash ---------- */
+const darkToggleBtn = document.getElementById("sunmoon");
+const sunIcon = document.getElementById("sunicon");
+const THEME_STORAGE_KEY = "portfolio-theme";
 
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML =
-   `
-    <img src="${project.image}" alt="${project.title}">
-    <h4>${project.title}</h4>
-    <p>${project.description}</p>
-        <div class="card-actions">
-      <a href="${project.link}" target="_blank" rel="noopener">View Project</a>
-      ${project.github ? `
-        <a href="${project.github}" target="_blank" rel="noopener" class="github-icon" aria-label="GitHub repository">
-          <i class="fa-brands fa-github"></i>
-        </a>` : ""}
-    </div>
-  `;
-  // حطلى الكارت ده فى الديف بتاعت الكروت كلها
-    cardsContainer.appendChild(card);
+function applyTheme(isDark, animateSquash = false) {
+  document.body.classList.toggle("dark", isDark);
+  darkToggleBtn.setAttribute("aria-pressed", String(isDark));
 
+  if (isDark) {
+    sunIcon.classList.replace("fa-sun", "fa-moon");
+  } else {
+    sunIcon.classList.replace("fa-moon", "fa-sun");
+  }
+
+  if (animateSquash) {
+    darkToggleBtn.classList.remove("is-squashing", "is-squashing-reverse");
+    void darkToggleBtn.offsetWidth; // restart keyframe animation cleanly
+    const animClass = isDark ? "is-squashing" : "is-squashing-reverse";
+    darkToggleBtn.classList.add(animClass);
+
+    const clearSquash = () => darkToggleBtn.classList.remove(animClass);
+    darkToggleBtn.addEventListener("animationend", clearSquash, { once: true });
+    setTimeout(clearSquash, 520);
+  }
+}
+
+try {
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+  if (savedTheme === "dark") {
+    applyTheme(true, false);
+  }
+} catch {
+  // Ignore storage restrictions
+}
+
+darkToggleBtn.addEventListener("click", () => {
+  const nextIsDark = !document.body.classList.contains("dark");
+  applyTheme(nextIsDark, true);
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, nextIsDark ? "dark" : "light");
+  } catch {
+    // Ignore storage restrictions
+  }
 });
 
+/* ---------- 2. Tap Pill Glide on Navbar & Mobile Menu ---------- */
+const hamburger = document.getElementById("hamburger");
+const navbar = document.getElementById("navbar");
+const navList = document.getElementById("navList");
+const navPill = document.getElementById("navPill");
+const navLinks = Array.from(document.querySelectorAll(".nav-link"));
 
-const prev = document.querySelector("#prev");
-const next = document.querySelector("#next");
+let activeNavLink = navLinks.find(link => link.classList.contains("is-active")) || navLinks[0];
+let scrollLockUntil = 0;
 
-// دى function بتحسب عدد ال px اللى لازم يتحركها عشان يتحرك ويظهر الكارت اللى بعده
+function positionNavPill(targetLink, { tap = false } = {}) {
+  if (!targetLink || !navList || !navPill) return;
+  if (navList.offsetParent === null) return; // hidden inside closed mobile menu
+
+  const listRect = navList.getBoundingClientRect();
+  const linkRect = targetLink.getBoundingClientRect();
+  if (linkRect.width === 0 || linkRect.height === 0) return;
+
+  const x = linkRect.left - listRect.left;
+  const y = linkRect.top - listRect.top;
+
+  navPill.style.width = `${linkRect.width}px`;
+  navPill.style.height = `${linkRect.height}px`;
+  navPill.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  navPill.classList.add("is-ready");
+
+  if (tap) {
+    navPill.classList.add("is-tapping");
+    setTimeout(() => navPill.classList.remove("is-tapping"), 180);
+  }
+}
+
+function setActiveNavLink(targetLink, options = {}) {
+  if (!targetLink || targetLink === activeNavLink && options.fromScroll) return;
+  navLinks.forEach(link => link.classList.toggle("is-active", link === targetLink));
+  activeNavLink = targetLink;
+  positionNavPill(targetLink, options);
+}
+
+navLinks.forEach(link => {
+  link.addEventListener("click", () => {
+    scrollLockUntil = Date.now() + 700;
+    setActiveNavLink(link, { tap: true });
+
+    if (navbar.classList.contains("open")) {
+      setTimeout(() => {
+        navbar.classList.remove("open");
+        hamburger.setAttribute("aria-expanded", "false");
+      }, 150);
+    }
+  });
+});
+
+hamburger.addEventListener("click", () => {
+  const isOpen = navbar.classList.toggle("open");
+  hamburger.setAttribute("aria-expanded", String(isOpen));
+  if (isOpen) {
+    requestAnimationFrame(() => positionNavPill(activeNavLink));
+  }
+});
+
+// Scrollspy so pill follows visible section smoothly
+const observedSections = navLinks
+  .map(link => {
+    const id = link.getAttribute("href");
+    if (!id || !id.startsWith("#")) return null;
+    const section = document.querySelector(id);
+    return section ? { link, section } : null;
+  })
+  .filter(Boolean);
+
+function syncNavOnScroll() {
+  if (Date.now() < scrollLockUntil) return;
+  const scrollPos = window.scrollY + 180;
+  let current = observedSections[0];
+
+  for (const entry of observedSections) {
+    if (entry.section.offsetTop <= scrollPos) {
+      current = entry;
+    }
+  }
+
+  if (current) {
+    setActiveNavLink(current.link, { fromScroll: true });
+  }
+}
+
+window.addEventListener("scroll", syncNavOnScroll, { passive: true });
+window.addEventListener("resize", () => positionNavPill(activeNavLink));
+window.addEventListener("load", () => positionNavPill(activeNavLink));
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => positionNavPill(activeNavLink));
+}
+requestAnimationFrame(() => positionNavPill(activeNavLink));
+
+/* ---------- 3. Let's Talk Smooth Scroll ---------- */
+const letsTalkBtn = document.getElementById("letsTalkBtn");
+const contactFooter = document.getElementById("contact");
+const footerLinks = document.getElementById("footerLinks");
+
+if (letsTalkBtn && contactFooter) {
+  letsTalkBtn.addEventListener("click", () => {
+    if (navbar.classList.contains("open")) {
+      navbar.classList.remove("open");
+      hamburger.setAttribute("aria-expanded", "false");
+    }
+    contactFooter.scrollIntoView({ behavior: "smooth", block: "end" });
+    if (footerLinks) {
+      footerLinks.classList.remove("is-highlighted");
+      void footerLinks.offsetWidth;
+      footerLinks.classList.add("is-highlighted");
+      setTimeout(() => footerLinks.classList.remove("is-highlighted"), 1700);
+    }
+  });
+}
+
+/* ---------- 4. Skeleton Handoff (Hero Photo + Projects) ---------- */
+const heroPhotoFrame = document.getElementById("heroPhotoFrame");
+const heroPhoto = document.getElementById("heroPhoto");
+
+function revealHeroPhoto() {
+  if (!heroPhotoFrame) return;
+  setTimeout(() => {
+    heroPhotoFrame.classList.remove("is-loading");
+    heroPhotoFrame.classList.add("is-loaded");
+  }, 220);
+}
+
+if (heroPhoto) {
+  if (heroPhoto.complete && heroPhoto.naturalWidth > 0) {
+    revealHeroPhoto();
+  } else {
+    heroPhoto.addEventListener("load", revealHeroPhoto, { once: true });
+    heroPhoto.addEventListener("error", revealHeroPhoto, { once: true });
+    setTimeout(revealHeroPhoto, 1200);
+  }
+}
+
+const cardsContainer = document.getElementById("projectCards");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+
+function renderSkeletonCards(count) {
+  cardsContainer.setAttribute("aria-busy", "true");
+  cardsContainer.innerHTML = "";
+  for (let i = 0; i < count; i++) {
+    const skel = document.createElement("div");
+    skel.className = "skeleton-card";
+    skel.setAttribute("aria-hidden", "true");
+    skel.innerHTML = `
+      <div class="skeleton-block skeleton-img"></div>
+      <div class="skeleton-body">
+        <div class="skeleton-block skeleton-title"></div>
+        <div class="skeleton-block skeleton-line"></div>
+        <div class="skeleton-block skeleton-line short"></div>
+        <div class="skeleton-actions">
+          <div class="skeleton-block skeleton-pill"></div>
+          <div class="skeleton-block skeleton-circle"></div>
+        </div>
+      </div>
+    `;
+    cardsContainer.appendChild(skel);
+  }
+}
+
+function preloadImages(srcList, timeoutMs = 1100) {
+  const imagePromises = srcList.map(src => new Promise(resolve => {
+    const img = new Image();
+    img.onload = resolve;
+    img.onerror = resolve;
+    img.src = src;
+    if (img.complete) resolve();
+  }));
+  const timer = new Promise(resolve => setTimeout(resolve, timeoutMs));
+  return Promise.race([Promise.all(imagePromises), timer]);
+}
+
+function renderRealProjectCards() {
+  cardsContainer.innerHTML = "";
+  projects.forEach((project, idx) => {
+    const card = document.createElement("div");
+    card.className = "card is-entering";
+    card.style.animationDelay = `${idx * 75}ms`;
+    card.innerHTML = `
+      <div class="card-media">
+        <img src="${project.image}" alt="${project.title}">
+      </div>
+      <h4>${project.title}</h4>
+      <p>${project.description}</p>
+      <div class="card-actions">
+        <a href="${project.link}" target="_blank" rel="noopener">View Project</a>
+        ${project.github ? `
+          <a href="${project.github}" target="_blank" rel="noopener" class="github-icon" aria-label="GitHub repository">
+            <i class="fa-brands fa-github" aria-hidden="true"></i>
+          </a>` : ""}
+      </div>
+    `;
+    cardsContainer.appendChild(card);
+  });
+  cardsContainer.setAttribute("aria-busy", "false");
+  updateSliderButtons();
+}
+
+function startProjectsSkeletonHandoff() {
+  renderSkeletonCards(projects.length);
+  const minShimmerDelay = new Promise(resolve => setTimeout(resolve, 480));
+  const imagesReady = preloadImages(projects.map(p => p.image));
+
+  Promise.all([minShimmerDelay, imagesReady]).then(() => {
+    const skeletons = cardsContainer.querySelectorAll(".skeleton-card");
+    skeletons.forEach(s => s.classList.add("is-fading"));
+    setTimeout(renderRealProjectCards, 240);
+  });
+}
+
+startProjectsSkeletonHandoff();
 
 function getScrollAmount() {
-  const card = cardsContainer.querySelector(".card");
-  const gap = parseInt(getComputedStyle(cardsContainer).gap) || 0;
+  const card = cardsContainer.querySelector(".card, .skeleton-card");
+  if (!card) return 320;
+  const gap = parseInt(getComputedStyle(cardsContainer).gap, 10) || 0;
   const cardWidth = card.offsetWidth + gap;
   const visibleCards = Math.max(1, Math.floor(cardsContainer.clientWidth / cardWidth));
   return cardWidth * visibleCards;
 }
 
-next.addEventListener("click", () => {
+function updateSliderButtons() {
+  if (!prevBtn || !nextBtn || !cardsContainer) return;
+  const maxScroll = cardsContainer.scrollWidth - cardsContainer.clientWidth;
+  prevBtn.disabled = cardsContainer.scrollLeft <= 2;
+  nextBtn.disabled = maxScroll <= 2 || cardsContainer.scrollLeft >= maxScroll - 2;
+}
+
+nextBtn.addEventListener("click", () => {
   cardsContainer.scrollBy({ left: getScrollAmount(), behavior: "smooth" });
 });
 
-prev.addEventListener("click", () => {
+prevBtn.addEventListener("click", () => {
   cardsContainer.scrollBy({ left: -getScrollAmount(), behavior: "smooth" });
 });
-const hamburger = document.querySelector("#hamburger");
-const navbar = document.querySelector("#navbar");
 
-hamburger.addEventListener("click", () => {
-  const isOpen = navbar.classList.toggle("open");
-  hamburger.setAttribute("aria-expanded", isOpen);
-});
+cardsContainer.addEventListener("scroll", updateSliderButtons, { passive: true });
+window.addEventListener("resize", updateSliderButtons);
 
-// close the menu after clicking a link
-document.querySelectorAll(".list a").forEach(link => {
-  link.addEventListener("click", () => {
-    navbar.classList.remove("open");
-    hamburger.setAttribute("aria-expanded", false);
-  });
-});
-const dark=document.getElementById("sunmoon")
-const sunicon=document.getElementById("sunicon")
+/* ---------- 5. Button to Progress on CV Download ---------- */
+const cvBtn = document.getElementById("cvBtn");
 
-dark.addEventListener('click',()=>{
-  document.body.classList.toggle("dark")
-  if(document.body.classList.contains("dark")){
-    sunicon.classList.replace("fa-sun","fa-moon")
-    sunicon.style.color="#f3e9e0"
-  }else{
-    sunicon.classList.replace("fa-moon","fa-sun")
-      sunicon.style.color="#45372a"
+if (cvBtn) {
+  const cvFill = cvBtn.querySelector(".cv-btn-fill");
+  const cvIcon = cvBtn.querySelector(".cv-icon");
+  const cvLabel = cvBtn.querySelector(".cv-label");
+  let isCvDownloading = false;
 
-
-
+  function setCvProgress(percent) {
+    const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+    cvFill.style.width = `${clamped}%`;
+    cvLabel.textContent = `Downloading ${clamped}%`;
   }
-})
+
+  function triggerFileDownload(url, filename) {
+    const tempLink = document.createElement("a");
+    tempLink.href = url;
+    tempLink.download = filename;
+    tempLink.style.display = "none";
+    document.body.appendChild(tempLink);
+    tempLink.click();
+    tempLink.remove();
+  }
+
+  function animateSmoothProgress(durationMs, onTick) {
+    return new Promise(resolve => {
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / durationMs);
+        // Ease-out cubic curve for natural progress feel
+        const eased = 1 - Math.pow(1 - t, 3);
+        onTick(eased * 100);
+        if (t < 1) {
+          requestAnimationFrame(frame);
+        } else {
+          resolve();
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  async function downloadWithProgress(href, filename) {
+    let downloadedBlobUrl = null;
+    let realBytesRatio = 0;
+    let fetchFinished = false;
+
+    const fetchTask = (async () => {
+      try {
+        const response = await fetch(href);
+        if (!response.ok) throw new Error("Fetch failed");
+        const contentLength = Number(response.headers.get("content-length")) || 0;
+
+        if (response.body && contentLength > 0) {
+          const reader = response.body.getReader();
+          const chunks = [];
+          let received = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.length;
+            realBytesRatio = Math.min(1, received / contentLength);
+          }
+          const blob = new Blob(chunks, { type: "application/pdf" });
+          downloadedBlobUrl = URL.createObjectURL(blob);
+        } else {
+          const blob = await response.blob();
+          realBytesRatio = 1;
+          downloadedBlobUrl = URL.createObjectURL(blob);
+        }
+      } catch {
+        // Fallback smoothly when served over file:// or offline restrictions
+        realBytesRatio = 1;
+      } finally {
+        fetchFinished = true;
+      }
+    })();
+
+    // Ensure a smooth visual progress transition (~950ms) synced with fetch
+    await animateSmoothProgress(950, visualPct => {
+      const capped = fetchFinished ? visualPct : Math.min(visualPct, Math.max(visualPct * 0.85, realBytesRatio * 100));
+      setCvProgress(capped);
+    });
+    await fetchTask;
+    setCvProgress(100);
+
+    if (downloadedBlobUrl) {
+      triggerFileDownload(downloadedBlobUrl, filename);
+      setTimeout(() => URL.revokeObjectURL(downloadedBlobUrl), 4000);
+    } else {
+      triggerFileDownload(href, filename);
+    }
+  }
+
+  cvBtn.addEventListener("click", async e => {
+    e.preventDefault();
+    if (isCvDownloading) return;
+    isCvDownloading = true;
+
+    const href = cvBtn.getAttribute("href");
+    const filename = cvBtn.getAttribute("download") || "Afnan-Mohamed-CV.pdf";
+
+    cvBtn.classList.remove("is-done");
+    cvBtn.classList.add("is-loading");
+    cvIcon.className = "fa-solid fa-spinner fa-spin cv-icon";
+    setCvProgress(0);
+
+    await downloadWithProgress(href, filename);
+
+    // Morph to completed state
+    cvBtn.classList.remove("is-loading");
+    cvBtn.classList.add("is-done");
+    cvIcon.className = "fa-solid fa-check cv-icon";
+    cvLabel.textContent = "Downloaded!";
+
+    setTimeout(() => {
+      cvBtn.classList.remove("is-done");
+      cvFill.style.width = "0%";
+      cvIcon.className = "fa-solid fa-arrow-down cv-icon";
+      cvLabel.textContent = "Download CV";
+      isCvDownloading = false;
+    }, 2000);
+  });
+}

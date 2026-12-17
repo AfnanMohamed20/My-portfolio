@@ -3,164 +3,197 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
     <title>Afnan Mohammad | Portfolio</title>
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="light dark">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="Nasa.css">
-    <link rel="stylesheet" href="Nasa.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body>
+  <div class="page-shell">
     <header class="navbar" id="navbar">
-        <div class="logo">
-            <h3>Afnan Mohamed</h3>
-        </div>
+      <div class="logo">
+        <h3><a href="#home">Afnan Mohamed</a></h3>
+      </div>
+
+      <div class="nav-controls">
         <div class="darkmode">
-          <button class="darkbutton" id="sunmoon"><i class="fa-regular fa-sun" id="sunicon"></i></button>
+          <button class="darkbutton" id="sunmoon" type="button" aria-label="Toggle dark mode" aria-pressed="false" title="Toggle theme">
+            <span class="toggle-track">
+              <span class="toggle-thumb">
+                <i class="fa-regular fa-sun" id="sunicon" aria-hidden="true"></i>
+              </span>
+            </span>
+          </button>
         </div>
-        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
-    <span></span>
-    <span></span>
-    <span></span>
-  </button>
-    <nav>
-        
-        <ul class="nav">
-        <li class="list"><a href="#">Home</a></li>
-        <li class="list"><a href="#">about</a></li>
-        <li class="list"><a href="#projects">Work</a></li>
-        <li class="list"><a href="#">Services</a></li>
+
+        <button class="hamburger" id="hamburger" type="button" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+
+      <nav aria-label="Primary navigation">
+        <ul class="nav" id="navList">
+          <span class="nav-pill" id="navPill" aria-hidden="true"></span>
+          <li class="list"><a href="#home" class="nav-link is-active">Home</a></li>
+          <li class="list"><a href="#about" class="nav-link">About</a></li>
+          <li class="list"><a href="#projects" class="nav-link">Work</a></li>
+          <li class="list"><a href="#skills" class="nav-link">Skills</a></li>
         </ul>
-    </nav>
-    <div class="navbuttons">
-        <button class="login">let's talk</button>
-        
-    </div>
+      </nav>
+
+      <div class="navbuttons">
+        <button class="login" id="letsTalkBtn" type="button">Let's talk</button>
+      </div>
     </header>
-    <section class="herosection">
+
+    <main>
+      <section class="herosection" id="home">
         <div class="photo-writing">
-        <div class="writting">
-          <h1 class="myname">Afnan Mohammad</h1>
-          <p class="job">Data Engineer &amp; Frontend Developer</p>
-          <p class="desc">
-    Driving business insights through strategic data engineering, and building
-    modern, responsive, user-friendly digital experiences that help businesses grow.
-          </p>
-         <div class="buttons">
-            <a href="Afnan-Mohamed-CV.pdf" download class="btn1">Download CV</a>
-            <a href="#projects" class="btn2">My Work</a>
+          <div class="writting">
+            <!-- <span class="hero-badge">Available for Internships</span> -->
+            <h1 class="myname">Afnan Mohammad</h1>
+            <p class="job">Data Engineer &amp; Frontend Developer</p>
+            <p class="desc">
+              Driving business insights through strategic data engineering, and building
+              modern, responsive, user-friendly digital experiences that help businesses grow.
+            </p>
+            <div class="buttons">
+              <a href="Afnan-Mohamed-CV.pdf" download="Afnan-Mohamed-CV.pdf" class="btn1 cv-progress-btn" id="cvBtn">
+                <span class="cv-btn-fill" aria-hidden="true"></span>
+                <span class="cv-btn-content">
+                  <i class="fa-solid fa-arrow-down cv-icon" aria-hidden="true"></i>
+                  <span class="cv-label">Download CV</span>
+                </span>
+              </a>
+              <a href="#projects" class="btn2">My Work</a>
+            </div>
           </div>
-           </div>
-           
-        <div class="photo">
-            <img src="portfolio_photo_cropped.png" alt="">
+
+          <div class="photo">
+            <div class="photo-frame is-loading" id="heroPhotoFrame">
+              <div class="photo-skeleton" aria-hidden="true"></div>
+              <img src="portfolio_photo_cropped.png" alt="Afnan Mohammad" id="heroPhoto">
+            </div>
+          </div>
         </div>
-        
+      </section>
+
+      <section class="myprojects" id="projects">
+        <div class="title">
+          <h3 class="cardtitle">Featured Projects</h3>
+          <span class="section-subtitle">Data pipelines, analytics dashboards &amp; responsive web apps</span>
         </div>
-        
-    </section>
-    <div class="myprojects" id="projects">
-  <div class="title">
-    <h3 class="cardtitle">Featured Projects</h3>
+
+        <div class="slider">
+          <button class="arrow left" id="prev" type="button" aria-label="Previous projects">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </button>
+          <div class="cards" id="projectCards" aria-busy="true"></div>
+          <button class="arrow right" id="next" type="button" aria-label="Next projects">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </section>
+
+      <section class="sumedu" id="about">
+        <div class="mysummary">
+          <span class="summarytitle">Summary</span>
+          <p class="summarydesc">DEPI Data Engineering graduate and Computer Science student with hands-on experience in Python, SQL, and ETL. Currently studying Data Science and ML at GCI World Campus, with a frontend development background. Seeking a Data Engineering or AI internship.</p>
+        </div>
+
+        <div class="myEducation">
+          <span class="summarytitle">Education</span>
+          <div class="eduwriting">
+            <div class="edu-header">
+              <h4 class="edudegree">Bachelor of Computer Science (Artificial Intelligence &amp; Data Science)</h4>
+              <span class="edu-date">Sep 2024 – Jun 2028</span>
+            </div>
+            <p class="eduschool">Faculty of Computers &amp; Artificial Intelligence, Zagazig National University</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="workex" id="experience">
+        <span class="extitlee">Work Experience</span>
+        <div class="experiencee">
+          <div class="experience1">
+            <h4 class="extitle">Data Science &amp; Machine Learning Trainee | GCI World Campus</h4>
+            <ul class="exdescr">
+              <li class="exsedc">Applying Python (NumPy, Pandas, Matplotlib) for data cleaning, analysis, and visualization</li>
+              <li class="exsedc">Building supervised and unsupervised machine learning models, with model evaluation and feature engineering</li>
+              <li class="exsedc">Working with SQL and time series data</li>
+              <li class="exdesc">Participating in a data science competition and a final assignment project</li>
+            </ul>
+          </div>
+          <div class="experience2">
+            <h4 class="extitle">Data Engineering Trainee | Digital Egypt Pioneers Initiative (DEPI)</h4>
+            <ul class="exdescr">
+              <li class="depi">Ministry of Communications and Information Technology</li>
+              <li class="exsedc">Applying Python (NumPy, Pandas, Matplotlib) for data cleaning, analysis, and visualization</li>
+              <li class="exsedc">Building supervised and unsupervised machine learning models, with model evaluation and feature engineering</li>
+              <li class="exsedc">Working with SQL and time series data</li>
+              <li class="exdesc">Participating in a data science competition and a final assignment project</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="skills" id="skills">
+        <div class="skilll">
+          <span class="skillstitle">Skills</span>
+          <ul class="skillist">
+            <li><strong>Programming:</strong> Python, C++, SQL, JavaScript</li>
+            <li><strong>Databases:</strong> SQL Server, NoSQL</li>
+            <li><strong>Data Engineering:</strong> ETL Pipelines, SSIS, Data Cleaning, Data Preprocessing, Data Warehousing, JSON</li>
+            <li><strong>Data Analysis &amp; Visualization:</strong> Pandas, NumPy, Matplotlib, Seaborn, Power BI, Tableau, Excel</li>
+            <li><strong>Machine Learning:</strong> scikit-learn, Supervised &amp; Unsupervised Learning, Model Evaluation, Feature Engineering</li>
+            <li><strong>Web:</strong> HTML, CSS, JavaScript</li>
+            <li><strong>Tools:</strong> Jupyter Notebook, Git, GitHub</li>
+          </ul>
+        </div>
+
+        <div class="softskills">
+          <span class="skillstitle">Soft Skills</span>
+          <ul class="softskillist">
+            <li><strong>Problem Solving</strong></li>
+            <li><strong>Analytical Thinking</strong></li>
+            <li><strong>Attention to Detail</strong></li>
+            <li><strong>Time Management</strong></li>
+            <li><strong>Teamwork</strong></li>
+            <li><strong>Communication</strong></li>
+            <li><strong>Fast Learner</strong></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="contact">
+      <div class="footer-content">
+        <h3 class="footer-name">Afnan Mohammad</h3>
+        <p class="footer-role">Data Engineer &amp; Frontend Developer</p>
+
+        <div class="footer-links" id="footerLinks">
+          <a href="https://github.com/AfnanMohamed20" target="_blank" rel="noopener" aria-label="GitHub">
+            <i class="fa-brands fa-github"></i>
+          </a>
+          <a href="https://www.linkedin.com/in/afnan-mohammad-a28458360" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <i class="fa-brands fa-linkedin-in"></i>
+          </a>
+          <a href="mailto:mohammadafnan314@gmail.com" aria-label="Email">
+            <i class="fa-solid fa-envelope"></i>
+          </a>
+        </div>
+      </div>
+
+      <p class="footer-copy">&copy; 2026 Afnan Mohammad. All rights reserved.</p>
+    </footer>
   </div>
 
-  <div class="slider">
-    <button class="arrow left" id="prev">‹</button>
-    <div class="cards"></div>
-    <button class="arrow right" id="next">›</button>
-  </div>
-</div>
-<div class="sumedu">
-<section class="mysummary">
-  <button class="summarytitle">Summary</button>
-  <p class="summarydesc">DEPI Data Engineering graduate and Computer Science student with hands-on experience in Python, SQL, and ETL. Currently studying Data Science and ML at GCI World Campus, with a frontend development background. Seeking a Data Engineering or AI internship.</p>
-</section>
-
-<section class="myEducation">
-  <button class="summarytitle">Education</button>
-  <div class="eduwriting">
-    <h4 class="edudegree">Bachelor of Computer Science (Artificial Intelligence &amp; Data Science)                     Sep 2024 – Jun 2028</h4>
-    <p class="eduschool">Faculty of Computers &amp; Artificial Intelligence, Zagazig National University</p>
-  </div>
-</section></div>
-<section class="workex">
-  <button class="extitlee">Work Experience</button>
-  <div class="experiencee">
-  <div class="experience1">
-    
-    <h4 class="extitle">Data Science & Machine Learning Trainee | GCI World Campus</h4>
-    <ul class="exdescr">
-    <li class="exsedc">Applying Python (NumPy, Pandas, Matplotlib) for data cleaning, analysis, and visualization</li>
-    <li class="exsedc">Building supervised and unsupervised machine learning models, with model evaluation and feature engineering</li>
-    <li class="exsedc">Working with SQL and time series data</li>
-    <li class="exdesc">Participating in a data science competition and a final assignment project</li></ul>
-  </div>
-   <div class="experience2">
-    <h4 class="exsedc">Data Engineering Trainee | Digital Egypt Pioneers Initiative (DEPI)</h4>
-    <ul class="exdescr">
-    <h5 class="depi">Ministry of Communications and Information Technology</h5>
-    <li class="exsedc">Applying Python (NumPy, Pandas, Matplotlib) for data cleaning, analysis, and visualization</li>
-    <li class="exsedc">Building supervised and unsupervised machine learning models, with model evaluation and feature engineering</li>
-    <li class="exsedc">Working with SQL and time series data</li>
-    <li class="exdesc">Participating in a data science competition and a final assignment project</li></ul>
-
-   </div>
-  </div>
-
-
-</section>
-<section class="skills">
-  <div class="skills">
-    <button class="skillstitle">Skills</button>
-    <ul class="skillist">
-    <li><strong>Programming:</strong> Python, C++, SQL, JavaScript</li>
-    <li><strong>Databases:</strong> SQL Server, NoSQL</li>
-    <li><strong>Data Engineering:</strong> ETL Pipelines, SSIS, Data Cleaning, Data Preprocessing, Data Warehousing, JSON</li>
-    <li><strong>Data Analysis & Visualization:</strong> Pandas, NumPy, Matplotlib, Seaborn, Power BI, Tableau, Excel</li>
-    <li><strong>Machine Learning:</strong> scikit-learn, Supervised & Unsupervised Learning, Model Evaluation, Feature Engineering</li>
-    <li><strong>Web:</strong> HTML, CSS, JavaScript</li>
-    <li><strong>Tools:</strong> Jupyter Notebook, Git, GitHub</li>
-    </ul>
-  </div>
-  <div class="softskills">
-    <button class="skillstitle">soft Skills</button>
-    <ul class="softskillist">
-      <li><strong>Problem Solving</strong></li>
-      <li><strong>Analytical Thinking</strong></li>
-      <li><strong>Attention to Detail</strong></li>
-      <li><strong>Time Management</strong></li>
-      <li><strong>Teamwork</strong></li>
-      <li><strong>communication</strong></li>
-      <li><strong>Fast Learner</strong></li>
-    </ul>
-  </div>
-</section>
-
-    <script src="Nasa.js"></script>
-
-    <footer class="footer">
-  <div class="footer-content">
-    <h3 class="footer-name">Afnan Mohammad</h3>
-    <p class="footer-role">Data Engineer & Frontend Developer</p>
-
-    <div class="footer-links">
-      <a href="https://github.com/AfnanMohamed20" target="_blank" rel="noopener" aria-label="GitHub">
-        <i class="fa-brands fa-github"></i>
-      </a>
-      <a href="www.linkedin.com/in/afnan-mohammad-a28458360" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <i class="fa-brands fa-linkedin-in"></i>
-      </a>
-      <a href="mohammadafnan314@gmail.com" aria-label="Email">
-        <i class="fa-solid fa-envelope"></i>
-      </a>
-    </div>
-  </div>
-
-  <p class="footer-copy">© 2026 Afnan Mohammad. All rights reserved.</p>
-</footer>
-
+  <script src="Nasa.js"></script>
 </body>
 </html>
