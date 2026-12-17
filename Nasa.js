@@ -627,3 +627,12 @@ if (heroJobText) {
     });
   }
 }
+
+/* ---------- 7. Footer WhatsApp Link Config (Edit number & message here) ---------- */
+const WHATSAPP_NUMBER = "201550771655";
+const WHATSAPP_MESSAGE = "Hello Afnan, I visited your portfolio and I'd like to get in touch with you.";
+const whatsappLink = document.getElementById("whatsappLink");
+
+if (whatsappLink) {
+  whatsappLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(WHATSAPP_MESSAGE)}`;
+}
