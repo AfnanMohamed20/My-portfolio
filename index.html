@@ -138,15 +138,16 @@
           <span class="section-subtitle">Data pipelines, analytics dashboards &amp; responsive web apps</span>
         </div>
 
-        <div class="slider">
-          <button class="arrow left" id="prev" type="button" aria-label="Previous projects">
+        <div class="slider" id="projectCarousel" role="region" aria-roledescription="carousel" aria-label="Featured Projects" tabindex="0">
+          <button class="arrow left" id="prev" type="button" aria-label="Previous project">
             <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
           </button>
           <div class="cards" id="projectCards" aria-busy="true"></div>
-          <button class="arrow right" id="next" type="button" aria-label="Next projects">
+          <button class="arrow right" id="next" type="button" aria-label="Next project">
             <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
           </button>
         </div>
+        <div class="carousel-dots" id="carouselDots" aria-label="Project slides"></div>
       </section>
 
       <section class="sumedu" id="about">
@@ -171,7 +172,12 @@
         <span class="extitlee">Work Experience</span>
         <div class="experiencee">
           <div class="experience1">
-            <h4 class="extitle">Data Science &amp; Machine Learning Trainee | GCI World Campus</h4>
+            <div class="exp-header">
+              <div class="exp-logo-box">
+                <img src="GCI.png" alt="GCI World Campus logo" loading="lazy">
+              </div>
+              <h4 class="extitle">Data Science &amp; Machine Learning Trainee | GCI World Campus</h4>
+            </div>
             <ul class="exdescr">
               <li class="exsedc">Applying Python (NumPy, Pandas, Matplotlib) for data cleaning, analysis, and visualization</li>
               <li class="exsedc">Building supervised and unsupervised machine learning models, with model evaluation and feature engineering</li>
@@ -180,13 +186,23 @@
             </ul>
           </div>
           <div class="experience2">
-            <h4 class="extitle">Data Engineering Trainee | Digital Egypt Pioneers Initiative (DEPI)</h4>
+            <div class="exp-header">
+              <div class="exp-logo-box">
+                <img src="DEPE.png" alt="Digital Egypt Pioneers Initiative (DEPI) logo" loading="lazy">
+              </div>
+              <h4 class="extitle">Data Engineering Trainee | Digital Egypt Pioneers Initiative (DEPI)</h4>
+            </div>
             <ul class="exdescr">
-              <li class="depi">Ministry of Communications and Information Technology</li>
-              <li class="exsedc">Applying Python (NumPy, Pandas, Matplotlib) for data cleaning, analysis, and visualization</li>
-              <li class="exsedc">Building supervised and unsupervised machine learning models, with model evaluation and feature engineering</li>
-              <li class="exsedc">Working with SQL and time series data</li>
-              <li class="exdesc">Participating in a data science competition and a final assignment project</li>
+              <li class="depi">
+                <span class="exp-inline-logo">
+                  <img src="MC.jpeg" alt="Ministry of Communications and Information Technology logo" loading="lazy">
+                </span>
+                <span>Ministry of Communications and Information Technology</span>
+              </li>
+              <li class="exsedc">Built ETL pipelines using Python and SQL to extract, clean, and load data into SQL Server</li>
+              <li class="exsedc">Designed relational databases and wrote SQL queries in SQL Server</li>
+              <li class="exsedc">Gained hands-on experience with data warehousing and Big Data fundamentals</li>
+              <li class="exdesc">Completed hands-on projects and real-world case studies in data engineering</li>
             </ul>
           </div>
         </div>
